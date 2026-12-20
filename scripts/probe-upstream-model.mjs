@@ -19,7 +19,12 @@ const CFG_CANDIDATES = [
 const cfgDir = CFG_CANDIDATES.find((d) => d && existsSync(join(d, "plugin-auth.json"))) || CFG_CANDIDATES[0]
 const auth = JSON.parse(readFileSync(`${cfgDir}/plugin-auth.json`, "utf8"))
 const key = Object.keys(auth).find((k) => k.startsWith("marvis#") && !auth[k].off)
+  || (auth.marvis && !auth.marvis.off ? "marvis" : null)
 const v = auth[key]
+if (!v) {
+  console.error("没有可用的 marvis 账号（plugin-auth.json 里既无 marvis# 也无 marvis 条目）")
+  process.exit(1)
+}
 const meta = v.metadata || {}
 const acct = { openid: meta.openid, accessToken: v.access, guid: meta.guid, loginType: meta.loginType }
 console.error("account:", key)
